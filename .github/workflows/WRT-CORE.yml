@@ -178,6 +178,15 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Handles.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
 
+      - name: Fetch Design theme
+        uses: actions/checkout@v4
+        with:
+          repository: fxfall/ZWRT
+          ref: d33f02d295c13fb91d7bfbc71abff22e96ad55ab
+          path: design-source
+          sparse-checkout: package/fxfall/luci-theme-design
+          persist-credentials: false
+          
       - name: Custom Settings
         run: |
           cd ./wrt/
@@ -187,7 +196,8 @@ jobs:
           else
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/GENERAL.txt >> .config
           fi
-
+          
+          cp -a "$GITHUB_WORKSPACE/design-source/package/fxfall/luci-theme-design" ./package/
           $GITHUB_WORKSPACE/Scripts/Settings.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
 
