@@ -27,9 +27,6 @@ sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 
 #配置文件修改
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
-echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
 
 #引入私有扩展配置
@@ -42,6 +39,18 @@ fi
 if [ -n "$WRT_PACKAGE" ]; then
 	echo -e "$WRT_PACKAGE" >> ./.config
 fi
+
+# ---------- 仅编译 Design 主题 ----------
+# 清理已有的主题和仪表盘编译选项
+sed -i -E '/^(# )?CONFIG_PACKAGE_luci-(theme-|app-vantage([- =]|$)|mod-(dashboard|status)([ =]|$))/d' .config
+cat >> .config <<'DESIGN'
+CONFIG_PACKAGE_luci-theme-design=y
+CONFIG_PACKAGE_luci-mod-status=y
+# CONFIG_PACKAGE_luci-theme-bootstrap is not set
+# CONFIG_PACKAGE_luci-theme-vantage is not set
+# CONFIG_PACKAGE_luci-app-vantage is not set
+# CONFIG_PACKAGE_luci-mod-dashboard is not set
+DESIGN
 
 #高通平台调整
 DTS_PATH="./target/linux/qualcommax/dts/"
